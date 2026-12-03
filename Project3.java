@@ -129,6 +129,61 @@ public class Project3 extends JFrame {
             }
         }
     }
+        static class SqliteStore implements Store {
+        static final String COLS = "id, Name, phone, email, address, book, Date_of_issue, Date_of_returning";
+        final Connection c;
+        SqliteStore() throws Exception {
+            File dir = new File(System.getProperty("user.home"), ".library-manager");
+            dir.mkdirs();
+            c = DriverManager.getConnection("jdbc:sqlite:" + new File(dir, "library.db").getAbsolutePath());
+            try (Statement s = c.createStatement()) {
+                s.executeUpdate("CREATE TABLE IF NOT EXISTS lib (id INTEGER PRIMARY KEY, Name TEXT NOT NULL, "
+                        + "phone TEXT NOT NULL, email TEXT NOT NULL, address TEXT NOT NULL, book TEXT NOT NULL, "
+                        + "Date_of_issue TEXT NOT NULL, Date_of_returning TEXT NOT NULL)");
+            }
+        }
+        static Rec map(ResultSet rs) throws SQLException {
+            return new Rec(rs.getInt(1), rs.getString(2), rs.getString(3), rs.getString(4), rs.getString(5),
+                    rs.getString(6), LocalDate.parse(rs.getString(7)), LocalDate.parse(rs.getString(8)));
+        }
+        public List<Rec> all() throws Exception {
+            try (Statement s = c.createStatement(); ResultSet rs = s.executeQuery("SELECT " + COLS + " FROM lib ORDER BY id")) {
+                List<Rec> out = new ArrayList<>();
+                while (rs.next()) out.add(map(rs));
+                return out;
+            }
+        }
+        public Rec find(int id) throws Exception {
+            try (PreparedStatement p = c.prepareStatement("SELECT " + COLS + " FROM lib WHERE id=?")) {
+                p.setInt(1, id);
+                try (ResultSet rs = p.executeQuery()) { return rs.next() ? map(rs) : null; }
+            }
+        }
+        public void insert(Rec r) throws Exception {
+            if (find(r.id()) != null) throw new Exception("ID " + r.id() + " already exists.");
+            try (PreparedStatement p = c.prepareStatement("INSERT INTO lib (" + COLS + ") VALUES (?,?,?,?,?,?,?,?)")) {
+                p.setInt(1, r.id()); p.setString(2, r.name()); p.setString(3, r.phone());
+                p.setString(4, r.email()); p.setString(5, r.address()); p.setString(6, r.book());
+                p.setString(7, r.issue().toString()); p.setString(8, r.due().toString());
+                p.executeUpdate();
+            }
+        }
+        public void update(Rec r) throws Exception {
+            try (PreparedStatement p = c.prepareStatement("UPDATE lib SET Name=?, phone=?, email=?, address=?, book=?, Date_of_issue=?, Date_of_returning=? WHERE id=?")) {
+                p.setString(1, r.name()); p.setString(2, r.phone()); p.setString(3, r.email());
+                p.setString(4, r.address()); p.setString(5, r.book());
+                p.setString(6, r.issue().toString()); p.setString(7, r.due().toString());
+                p.setInt(8, r.id());
+                if (p.executeUpdate() == 0) throw new Exception("No record with ID " + r.id() + ".");
+            }
+        }
+        public boolean delete(int id) throws Exception {
+            try (PreparedStatement p = c.prepareStatement("DELETE FROM lib WHERE id=?")) {
+                p.setInt(1, id);
+                return p.executeUpdate() > 0;
+            }
+        }
+    }
     static class RoundButton extends JButton {
         final Color base, hover;
         boolean over;
@@ -837,7 +892,7 @@ public class Project3 extends JFrame {
         if (a.contains("--screenshots")) { screenshots(new File(a.get(a.indexOf("--screenshots") + 1))); return; }
         boolean demo = a.contains("--demo");
         Store s;
-        try { s = demo ? new MemoryStore() : new MySqlStore(); }
+               try { s = demo ? new MemoryStore() : a.contains("--mysql") ? new MySqlStore() : new SqliteStore(); }
         catch (Exception e) {
             JOptionPane.showMessageDialog(null, "Could not connect to MySQL:\n" + e.getMessage()
                     + "\n\nRun with --demo to try the app with sample data.", "Connection failed", JOptionPane.ERROR_MESSAGE);
