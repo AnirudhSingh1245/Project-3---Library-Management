@@ -435,7 +435,8 @@ public class Project3 extends JFrame {
         }
         void onShow() {}
     }
-    PROJECT2(Store store, boolean demo) {
+
+    Project3(Store store, boolean demo) {
         super("Library Book Issue Management");
         this.store = store;
         setDefaultCloseOperation(EXIT_ON_CLOSE);
@@ -800,7 +801,7 @@ public class Project3 extends JFrame {
             default -> {}
         }
     }
-    static void snap(PROJECT2 f, File out) throws Exception {
+    static void snap(Project3 f, File out) throws Exception {
         Container c = f.getContentPane();
         double s = 1.5;
         BufferedImage img = new BufferedImage((int) (c.getWidth() * s), (int) (c.getHeight() * s), BufferedImage.TYPE_INT_RGB);
@@ -815,9 +816,9 @@ public class Project3 extends JFrame {
     }
     static void screenshots(File dir) throws Exception {
         dir.mkdirs();
-        PROJECT2[] app = new PROJECT2[1];
+        Project3[] app = new Project3[1];
         SwingUtilities.invokeAndWait(() -> {
-            app[0] = new PROJECT2(new MemoryStore(), true);
+            app[0] = new Project3(new MemoryStore(), true);
             app[0].setSize(1240, 820); app[0].setLocation(0, 0); app[0].setVisible(true);
         });
         String[] keys = {"dashboard", "add", "update", "delete", "search", "records"};
@@ -843,6 +844,6 @@ public class Project3 extends JFrame {
             return;
         }
         Store st = s;
-        SwingUtilities.invokeLater(() -> new PROJECT2(st, demo).setVisible(true));
+        SwingUtilities.invokeLater(() -> new Project3(st, demo).setVisible(true));
     }
 }
