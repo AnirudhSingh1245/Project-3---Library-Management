@@ -17,7 +17,7 @@ import java.util.*;
 import java.util.List;
 import java.util.regex.Pattern;
 
-public class PROJECT2 extends JFrame {
+public class Project3 extends JFrame {
     static final Color BG = new Color(0x0F1630), SIDEBAR = new Color(0x0B1128), CARD = new Color(0x182044),
             FIELD = new Color(0x222C5C), ACCENT = new Color(0x5B7CFA), ACCENT_H = new Color(0x7B96FF),
             TEXT = new Color(0xE9EDFF), MUTED = new Color(0x98A4D3), LINE = new Color(0x2C3870),
